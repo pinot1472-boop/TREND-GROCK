@@ -47,14 +47,14 @@ def pick_symbols(bx, k):
     return [syms[int(i * step)] for i in range(k)]
 
 
-def simulate(sg, o, h, l, c, atr, max_bars, fee, slip):
+def simulate(sg, o, h, l, c, atr, max_bars, fee, slip, p=None):
     """Devuelve (R_bruto, R_neto, velas, resultado, indice_de_salida)."""
     i, n = sg["bar"], len(c)
     tr = new_trade(sg["entry"], sg["sl"], sg["dir"], sg["k_trail"])
     end = min(n - 1, i + max_bars)
     exit_px, res, j = None, "", i
     for j in range(i + 1, end + 1):
-        exit_px = advance(tr, o[j], h[j], l[j], atr[j])
+        exit_px = advance(tr, o[j], h[j], l[j], atr[j], p)
         if exit_px is not None:
             break
     if exit_px is None:
@@ -107,8 +107,12 @@ def run(args):
         for nb in breaks:
             for kt in ktrails:
                 var = (f"mom{args.lookback}x{args.thr:g}_k{kt:g}" if args.strategy == "momentum" else f"n{nb}_k{kt:g}")
-                p = Params(name=args.strategy, lookback=args.lookback, thr=args.thr, n_break=nb, ema_len=args.ema,
-                           atr_len=14, k_stop=args.kstop, k_trail=kt)
+                # Carga todos los filtros de config.STRATEGY y sobrescribe los que vienen por CLI
+                base = dict(config.STRATEGY)
+                base.update(dict(name=args.strategy, lookback=args.lookback, thr=args.thr,
+                                 n_break=nb, ema_len=args.ema, atr_len=14,
+                                 k_stop=args.kstop, k_trail=kt))
+                p = Params(**{k: v for k, v in base.items() if k in Params.__dataclass_fields__})
                 rs, rg, bars, costs, risks, res_cnt, dirs = [], [], [], [], [], {}, []
                 used, span = 0, 0.0
                 for s in syms:
@@ -126,7 +130,7 @@ def run(args):
                         cr = cost_r(sg["entry"], sg["sl"], args.fee, args.slip)
                         if cr > args.max_cost_r:
                             continue
-                        g, nt, nbars, res, j = simulate(sg, o, h, l, c, r["atr"], args.max_bars, args.fee, args.slip)
+                        g, nt, nbars, res, j = simulate(sg, o, h, l, c, r["atr"], args.max_bars, args.fee, args.slip, p)
                         busy = j
                         rg.append(g); rs.append(nt); bars.append(nbars); costs.append(cr); dirs.append(sg["dir"])
                         risks.append(abs(sg["entry"] - sg["sl"]) / sg["entry"] * 100)

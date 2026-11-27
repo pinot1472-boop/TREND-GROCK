@@ -152,7 +152,7 @@ def sim_trail(i, d, entry, a, k, o, h, l, c, atr, max_bars=400):
     end = min(n - 1, i + max_bars)
     j = i
     for j in range(i + 1, end + 1):
-        px = advance(tr, o[j], h[j], l[j], atr[j])
+        px = advance(tr, o[j], h[j], l[j], atr[j], None)
         if px is not None:
             return result_r(tr, px), j - i, "TRAIL", j
     return result_r(tr, c[j]), j - i, "open", j

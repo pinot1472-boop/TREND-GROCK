@@ -162,12 +162,12 @@ class Trader:
             t["last_bar"] = int(times[i])
             t["last_close"] = float(c[i])
             if t["paper"]:
-                exit_px = advance(t, o[i], h[i], l[i], atr[i])
+                exit_px = advance(t, o[i], h[i], l[i], atr[i], self.p)
                 if exit_px is not None:
                     break
             else:
                 t["bars"] += 1
-                ratchet(t, h[i], l[i], atr[i])        # en real el stop lo ejecuta el exchange
+                ratchet(t, h[i], l[i], atr[i], self.p)        # en real el stop lo ejecuta el exchange
         with self.lock:
             self.save()
         if t["paper"]:

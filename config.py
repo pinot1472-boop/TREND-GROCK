@@ -41,7 +41,6 @@ HEDGE_MODE = _b("HEDGE_MODE", True)
 TG_TOKEN = _s("TELEGRAM_BOT_TOKEN")
 TG_CHAT = _s("TELEGRAM_CHAT_ID")
 
-# true = papel: registra y sigue las operaciones en el bot, NO envia ordenes a BingX
 DRY_RUN = _b("DRY_RUN", True)
 
 # ---- escaneo
@@ -66,7 +65,7 @@ FEE_PCT = _f("FEE_PCT", 0.05)
 SLIP_PCT = _f("SLIP_PCT", 0.03)
 MAX_COST_R = _f("MAX_COST_R", 0.25)
 
-# ---- riesgo / ejecucion
+# ---- riesgo
 RISK_PCT = _f("RISK_PCT", 0.5)
 LEVERAGE = _i("LEVERAGE", 3)
 MAX_OPEN = _i("MAX_OPEN", 5)
@@ -79,7 +78,7 @@ WEEKLY_LOSS_R = _f("WEEKLY_LOSS_R", 6)
 
 STATE_FILE = _s("STATE_FILE", "state.json")
 
-# ---- estrategia (v2 con filtros de calidad)
+# ---- estrategia v3
 STRATEGY = dict(
     name=_s("STRATEGY", "momentum").lower(),
     lookback=_i("MOM_LOOKBACK", 48),
@@ -90,17 +89,41 @@ STRATEGY = dict(
     k_stop=_f("K_STOP", 3.0),
     k_trail=_f("K_TRAIL", 3.0),
 
-    # --- Filtros nuevos (desactivados por defecto = comportamiento original) ---
-    use_er=_b("USE_ER", False),                 # Kaufman Efficiency Ratio por percentil
+    # Multi-ventana
+    use_multi=_b("USE_MULTI", False),
+    multi_lookbacks=_s("MULTI_LOOKBACKS", "24,48,72"),
+    multi_min_agree=_i("MULTI_MIN_AGREE", 2),
+
+    # ER
+    use_er=_b("USE_ER", False),
     er_len=_i("ER_LEN", 48),
     er_rank_len=_i("ER_RANK_LEN", 250),
-    er_pct=_f("ER_PCT", 55.0),                  # solo entra si ER está en el percentil >= 55
+    er_pct=_f("ER_PCT", 55.0),
 
-    use_atr_exp=_b("USE_ATR_EXP", False),       # solo en expansión de volatilidad
+    # Expansión ATR
+    use_atr_exp=_b("USE_ATR_EXP", False),
     atr_exp_len=_i("ATR_EXP_LEN", 50),
     atr_exp_mult=_f("ATR_EXP_MULT", 1.05),
 
-    use_fast_trail=_b("USE_FAST_TRAIL", False), # trailing más agresivo tras +X R
+    # Volumen
+    use_vol=_b("USE_VOL", False),
+    vol_len=_i("VOL_LEN", 20),
+    vol_z=_f("VOL_Z", 0.5),
+
+    # Cercanía al extremo
+    use_near=_b("USE_NEAR", False),
+    near_len=_i("NEAR_LEN", 48),
+    near_pct=_f("NEAR_PCT", 0.25),
+
+    # Trailing
+    use_fast_trail=_b("USE_FAST_TRAIL", False),
     fast_r=_f("FAST_R", 2.0),
     k_fast=_f("K_FAST", 2.0),
+    use_adapt_trail=_b("USE_ADAPT_TRAIL", False),
+    adapt_r1=_f("ADAPT_R1", 1.5),
+    adapt_r2=_f("ADAPT_R2", 3.0),
+    k_adapt_min=_f("K_ADAPT_MIN", 1.5),
+
+    # Asimetría cortos
+    short_k_stop_mult=_f("SHORT_K_STOP_MULT", 1.0),
 )
